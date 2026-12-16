@@ -142,4 +142,61 @@ it("ignores unsupported currencies and clears a currency-only filter with a draf
   expect(input).toHaveValue("");
   expect(currencySelect()).toHaveValue("");
   expect(screen.getByText("pay_134_1")).toBeInTheDocument();
+  await waitFor(() => expect(window.location.search).toBe(""));
+});
+
+it("pages through filtered results and returns to a fresh page without refetching", async () => {
+  renderPage("/?search=pay_205&currency=USD");
+  await screen.findByText("pay_205_1");
+  fireEvent.click(screen.getByRole("button", { name: I18N.NEXT_BUTTON }));
+  expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  expect(screen.getByText(I18N.LOADING_PAYMENTS)).toBeInTheDocument();
+
+  await screen.findByText("pay_205_17");
+  expect(screen.getByText(`${I18N.PAGE_LABEL} 2`)).toBeInTheDocument();
+  expect(screen.getAllByRole("row")).toHaveLength(2);
+  expect(screen.getByRole("button", { name: I18N.NEXT_BUTTON })).toBeDisabled();
+  const request = new URL(onRequest.mock.calls[1][0].request.url);
+  expect(Object.fromEntries(request.searchParams)).toEqual({
+    search: "pay_205", currency: "USD", page: "2", pageSize: "5",
+  });
+  await waitFor(() => expect(window.location.search).toContain("page=2"));
+
+  fireEvent.click(screen.getByRole("button", { name: I18N.PREVIOUS_BUTTON }));
+  expect(screen.getByText("pay_205_1")).toBeInTheDocument();
+  await waitFor(() => expect(window.location.search).toBe("?search=pay_205&currency=USD"));
+  expect(onRequest).toHaveBeenCalledTimes(2);
+});
+
+it.each(["0", "-1", "2.5", "2abc", "9007199254740992"])(
+  "defaults invalid page %s to the first page",
+  async (value) => {
+    renderPage("/?page=" + value);
+    await screen.findByText("pay_134_1");
+    expect(new URL(onRequest.mock.calls[0][0].request.url).searchParams.get("page")).toBe("1");
+  },
+);
+
+it("offers the last available page for an out-of-range bookmark", async () => {
+  renderPage("/?search=pay_456&page=999");
+  fireEvent.click(await screen.findByRole("button", { name: I18N.LAST_PAGE }));
+  await screen.findByText("pay_456_15");
+  expect(screen.getByText(`${I18N.PAGE_LABEL} 3`)).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: I18N.NEXT_BUTTON })).toBeDisabled();
+  await waitFor(() => expect(window.location.search).toContain("page=3"));
+});
+
+it.each(["currency", "search"])("resets the page in the same request as a %s change", async (filter) => {
+  const input = renderPage("/?page=2");
+  await screen.findByText("pay_456_1");
+  if (filter === "currency") {
+    fireEvent.change(currencySelect(), { target: { value: "CZK" } });
+  } else {
+    fireEvent.change(input, { target: { value: "pay_456_6" } });
+    fireEvent.submit(screen.getByRole("search"));
+  }
+  await screen.findByText("pay_456_6");
+  expect(screen.getByRole("button", { name: I18N.PREVIOUS_BUTTON })).toBeDisabled();
+  await waitFor(() => expect(window.location.search).not.toContain("page="));
+  expect(onRequest).toHaveBeenCalledTimes(2);
 });

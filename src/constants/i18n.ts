@@ -29,6 +29,9 @@ export const I18N = {
   PREVIOUS_BUTTON: "◀ Previous",
   NEXT_BUTTON: "Next ▶",
   PAGE_LABEL: "Page",
+  PAGINATION_LABEL: "Payment pages",
+  PAGE_OUT_OF_RANGE: "This page is beyond the available results.",
+  LAST_PAGE: "Go to last page",
   
   PAYMENT_STATUS: {
     completed: "completed",

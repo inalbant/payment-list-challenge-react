@@ -4,6 +4,7 @@ import { usePaymentFilters } from "../hooks/usePaymentFilters";
 import { PaymentSearch } from "./PaymentSearch";
 import { usePayments } from "../hooks/usePayments";
 import { Container, EmptyBox, ErrorBox, Spinner, Title } from "./components";
+import { PaymentPagination } from "./PaymentPagination";
 import { PaymentsTable } from "./PaymentsTable";
 
 const errorMessages: Record<PaymentFailure, string> = {
@@ -15,8 +16,10 @@ const errorMessages: Record<PaymentFailure, string> = {
 };
 
 export function PaymentsPage() {
-  const { search, currency, applySearch, applyCurrency, clearFilters } = usePaymentFilters();
-  const { data, isPending, error, refetch } = usePayments({ search, currency });
+  const {
+    search, currency, page, changePage, applySearch, applyCurrency, clearFilters,
+  } = usePaymentFilters();
+  const { data, isPending, error, refetch } = usePayments({ search, currency, page });
   const failure = error && classifyPaymentFailure(error).kind;
 
   function handleSearch(value: string) {
@@ -44,11 +47,20 @@ export function PaymentsPage() {
         </div>
       )}
       {failure && <ErrorBox role="alert">{errorMessages[failure]}</ErrorBox>}
-      {!failure && data && (data.payments.length > 0 ? (
-        <PaymentsTable payments={data.payments} />
-      ) : (
-        <EmptyBox role="status">{I18N.NO_PAYMENTS_FOUND}</EmptyBox>
-      ))}
+      {!failure && data && (
+        <>
+          {data.payments.length > 0 && <PaymentsTable payments={data.payments} />}
+          {data.total === 0 ? (
+            <EmptyBox role="status">{I18N.NO_PAYMENTS_FOUND}</EmptyBox>
+          ) : (
+            <PaymentPagination
+              page={data.page}
+              totalPages={Math.ceil(data.total / data.pageSize)}
+              onChange={changePage}
+            />
+          )}
+        </>
+      )}
     </Container>
   );
 }
