@@ -200,3 +200,16 @@ it.each(["currency", "search"])("resets the page in the same request as a %s cha
   await waitFor(() => expect(window.location.search).not.toContain("page="));
   expect(onRequest).toHaveBeenCalledTimes(2);
 });
+
+it("ignores duplicate submissions and removes a whitespace-only search", async () => {
+  const input = renderPage("/?search=pay_134_2&currency=EUR");
+  await screen.findByText("pay_134_2");
+  fireEvent.submit(screen.getByRole("search"));
+  expect(onRequest).toHaveBeenCalledTimes(1);
+  fireEvent.change(input, { target: { value: "   " } });
+  fireEvent.submit(screen.getByRole("search"));
+  await waitFor(() => expect(window.location.search).toBe("?currency=EUR"));
+  await waitFor(() => expect(screen.getAllByRole("row")).toHaveLength(6));
+  expect(input).toHaveValue("");
+  expect(onRequest).toHaveBeenCalledTimes(2);
+});

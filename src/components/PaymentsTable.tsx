@@ -17,7 +17,7 @@ const headers = [
 
 export function PaymentsTable({ payments }: { payments: Payment[] }) {
   return (
-    <TableWrapper>
+    <TableWrapper tabIndex={0} role="group" aria-label={I18N.TABLE_SCROLL_LABEL}>
       <Table aria-label={I18N.PAGE_TITLE}>
         <TableHeaderWrapper>
           <TableHeaderRow>

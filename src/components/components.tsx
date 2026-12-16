@@ -14,19 +14,6 @@ export const Title = styled.h2`
   margin-bottom: 1.5rem;
 `;
 
-export const FlexRow = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-
-  @media (min-width: 768px) {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-  }
-`;
-
 export const FilterRow = styled.div`
   display: flex;
   flex-direction: column;
@@ -43,10 +30,9 @@ export const FilterRow = styled.div`
 export const SearchInput = styled.input`
   width: 100%;
   padding: 0.5rem 1rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid #6b7280;
   border-radius: 0.375rem;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-  outline: none;
 
   &:focus {
     border-color: rgb(61, 70, 83);
@@ -60,11 +46,10 @@ export const SearchInput = styled.input`
 
 export const Select = styled.select`
   padding: 0.5rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid #6b7280;
   border-radius: 0.375rem;
   background-color: white;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-  outline: none;
   cursor: pointer;
 
   &:focus {
@@ -101,18 +86,6 @@ export const ClearButton = styled.button`
   }
 `;
 
-export const DefaultButton = styled.button`
-  padding: 0.5rem 1rem;
-  background-color: #7f8ca8;
-  color: white;
-  border-radius: 0.375rem;
-  transition: background-color 0.2s ease;
-
-  &:hover {
-    background-color: rgb(79, 85, 100);
-  }
-`;
-
 export const TableWrapper = styled.div`
   overflow-x: auto;
   border: 1px solid #e5e7eb;
@@ -123,7 +96,6 @@ export const TableWrapper = styled.div`
 
 export const Table = styled.table`
   min-width: 100%;
-  text-sm: 14px;
   text-align: left;
 `;
 
@@ -155,7 +127,7 @@ export const StatusBadge = styled.span<{ status: string }>`
 
   ${(props) =>
     props.status === "completed"
-      ? `background-color: #d1fae5; color: #15803d;`
+      ? `background-color: #d1fae5; color: #166534;`
       : props.status === "pending"
       ? `background-color: #fef3c7; color: #92400e;`
       : `background-color: #fee2e2; color: #b91c1c;`}
@@ -169,6 +141,8 @@ export const Spinner = styled.div`
   border-radius: 50%;
   animation: spin 1s linear infinite;
   display: inline-block;
+
+  @media (prefers-reduced-motion: reduce) { animation: none; }
 
   @keyframes spin {
     to {
@@ -196,6 +170,8 @@ export const EmptyBox = styled.div`
 export const PaginationRow = styled.div`
   display: flex;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   align-items: center;
   padding: 0.75rem 1rem;
   border-top: 1px solid #e5e7eb;
@@ -205,7 +181,7 @@ export const PaginationRow = styled.div`
 
 export const PaginationButton = styled.button`
   padding: 0.25rem 0.75rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid #6b7280;
   border-radius: 0.375rem;
   transition: background-color 0.2s ease;
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CURRENCIES } from "../constants";
 import type { Currency } from "../types/payment";
 import { I18N } from "../constants/i18n";
@@ -19,8 +19,8 @@ export function PaymentSearch({
   onCurrencyChange,
   onClear,
 }: PaymentSearchProps) {
+  const input = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState(search);
-
   const [previousSearch, setPreviousSearch] = useState(search);
 
   // Reset edits on navigation without remounting the focused input.
@@ -45,6 +45,7 @@ export function PaymentSearch({
       }}
     >
       <SearchInput
+        ref={input}
         type="search"
         aria-label={I18N.SEARCH_LABEL}
         placeholder={I18N.SEARCH_PLACEHOLDER}
@@ -68,6 +69,7 @@ export function PaymentSearch({
           onClick={() => {
             setDraft("");
             onClear();
+            input.current?.focus();
           }}
         >
           {I18N.CLEAR_FILTERS}

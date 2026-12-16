@@ -4,10 +4,10 @@ export type Currency = (typeof CURRENCIES)[number];
 
 export interface Payment {
   id: string;
-  customerName: string;
+  customerName?: string | null;
   customerAddress: string;
   amount: number;
-  currency: Currency;
+  currency?: Currency | null;
   status: "completed" | "pending" | "failed" | "refunded";
   date: string;
   description: string;

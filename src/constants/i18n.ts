@@ -17,6 +17,8 @@ export const I18N = {
   SEARCH_BUTTON: "Search",
   CLEAR_FILTERS: "Clear Filters",
   
+  TABLE_SCROLL_LABEL: "Scrollable payment table",
+
   // Table headers
   TABLE_HEADER_PAYMENT_ID: "Payment ID",
   TABLE_HEADER_DATE: "Date",
