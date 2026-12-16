@@ -1,14 +1,18 @@
 import { I18N } from "../constants/i18n";
+import { usePaymentSearch } from "../hooks/usePaymentSearch";
+import { PaymentSearch } from "./PaymentSearch";
 import { usePayments } from "../hooks/usePayments";
 import { Container, EmptyBox, ErrorBox, Spinner, Title } from "./components";
 import { PaymentsTable } from "./PaymentsTable";
 
 export function PaymentsPage() {
-  const { data, isPending, isError } = usePayments();
+  const { search, applySearch } = usePaymentSearch();
+  const { data, isPending, isError } = usePayments({ search });
 
   return (
     <Container>
       <Title>{I18N.PAGE_TITLE}</Title>
+      <PaymentSearch search={search} onSearch={applySearch} />
       {isPending && (
         <div role="status">
           <Spinner aria-hidden="true" />
