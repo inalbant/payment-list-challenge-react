@@ -42,7 +42,7 @@ it("reports a server failure once without search or response data and retries on
   const log = openSearch("pay_134_2");
   expect(await screen.findByRole("alert")).toHaveTextContent(I18N.INTERNAL_SERVER_ERROR);
   expect(log.mock.calls).toEqual([
-    ["payments.fetch.failed", { endpoint: API_URL, kind: "server", status: 503 }],
+    ["payments.fetch.failed", { endpoint: API_URL, kind: "server", status: 503, durationMs: expect.any(Number) }],
   ]);
 
   fireEvent.click(screen.getByRole("button", { name: I18N.SEARCH_BUTTON }));
@@ -56,7 +56,7 @@ it("distinguishes a network failure from an HTTP response", async () => {
   const log = openSearch("pay_456_4");
   expect(await screen.findByRole("alert")).toHaveTextContent(I18N.NETWORK_ERROR);
   expect(log).toHaveBeenCalledWith("payments.fetch.failed", {
-    endpoint: API_URL, kind: "network", status: undefined,
+    endpoint: API_URL, kind: "network", status: undefined, durationMs: expect.any(Number),
   });
 });
 
@@ -92,7 +92,7 @@ it.each([
   const log = openSearch("malformed");
   expect(await screen.findByRole("alert")).toHaveTextContent(I18N.SOMETHING_WENT_WRONG);
   expect(log).toHaveBeenCalledWith("payments.fetch.failed", {
-    endpoint: API_URL, kind: "unexpected", status: undefined,
+    endpoint: API_URL, kind: "invalidResponse", status: 200, durationMs: expect.any(Number),
   });
 });
 

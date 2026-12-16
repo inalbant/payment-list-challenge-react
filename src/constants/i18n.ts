@@ -14,6 +14,7 @@ export const I18N = {
   CURRENCIES_OPTION: "Currencies",
   
   // Button text
+  TRY_AGAIN: "Try again",
   SEARCH_BUTTON: "Search",
   CLEAR_FILTERS: "Clear Filters",
   

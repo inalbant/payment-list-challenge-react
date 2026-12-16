@@ -10,6 +10,7 @@ afterAll(() => server.close());
 
 it("keeps pages separate and reuses a fresh first page", async () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const completed = vi.spyOn(console, "debug").mockImplementation(() => {});
   const onRequest = vi.fn();
   server.events.on("request:start", onRequest);
 
@@ -34,7 +35,9 @@ it("keeps pages separate and reuses a fresh first page", async () => {
     expect(result.current.data).toEqual(firstPage);
     expect(result.current.isFetching).toBe(false);
     expect(onRequest).toHaveBeenCalledTimes(2);
+    expect(completed).toHaveBeenCalledTimes(2);
   } finally {
+    completed.mockRestore();
     server.events.removeListener("request:start", onRequest);
     unmount();
     client.clear();

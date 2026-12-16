@@ -1,0 +1,31 @@
+import type { PaymentFailure } from "../api/paymentFailure";
+import { API_URL } from "../constants";
+
+type RequestOutcome = PaymentFailure | "success" | "empty" | "invalidResponse";
+type AppFailure = "mock.start.failed" | "react.caught" | "react.uncaught" | "react.recoverable";
+
+// Only project known fields. Never forward an Axios error, query key or response.
+export function reportRequest(kind: RequestOutcome, startedAt: number, status?: number) {
+  const event = {
+    endpoint: API_URL,
+    kind,
+    status,
+    durationMs: Math.round(performance.now() - startedAt),
+  };
+
+  if (kind === "success" || kind === "empty" || kind === "notFound") {
+    console.debug("payments.fetch.completed", event);
+  } else {
+    console.error("payments.fetch.failed", event);
+  }
+}
+
+export function reportAppFailure(event: AppFailure) {
+  console.error(event);
+}
+
+export const reactErrorHandlers = {
+  onCaughtError: () => reportAppFailure("react.caught"),
+  onUncaughtError: () => reportAppFailure("react.uncaught"),
+  onRecoverableError: () => reportAppFailure("react.recoverable"),
+};

@@ -1,15 +1,10 @@
 import { NuqsAdapter } from "nuqs/adapters/react";
 import { I18N } from "./constants/i18n";
-import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { reportPaymentFailure } from "./observability/reportPaymentFailure";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { PaymentErrorBoundary } from "./components/PaymentErrorBoundary";
 import { PaymentsPage } from "./components/PaymentsPage";
 
 const queryClient = new QueryClient({
-  queryCache: new QueryCache({
-    onError(error, query) {
-      if (query.queryKey[0] === "payments") reportPaymentFailure(error);
-    },
-  }),
   defaultOptions: {
     queries: { retry: false },
   },
@@ -26,7 +21,9 @@ function App() {
         </header>
         <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
           <NuqsAdapter>
-            <PaymentsPage />
+            <PaymentErrorBoundary>
+              <PaymentsPage />
+            </PaymentErrorBoundary>
           </NuqsAdapter>
         </main>
       </div>

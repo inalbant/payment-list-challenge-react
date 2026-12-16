@@ -7,6 +7,10 @@ export default defineConfig({
     reporters: ['junit', 'verbose'],
     environment: 'jsdom',
     globals: true,
+    onConsoleLog(message, type) {
+      // Keep routine request timings out of test output, but surface failures.
+      if (type === 'stdout' && message.startsWith('payments.fetch.completed')) return false;
+    },
     outputFile: {
       junit: './junit.xml',
     },
