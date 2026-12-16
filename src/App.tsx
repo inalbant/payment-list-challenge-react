@@ -1,16 +1,17 @@
 import { NuqsAdapter } from "nuqs/adapters/react";
 import { I18N } from "./constants/i18n";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { reportPaymentFailure } from "./observability/reportPaymentFailure";
 import { PaymentsPage } from "./components/PaymentsPage";
 
-// This is required for tests to pass if ReactQuery is used
-// you don't have to use this library in your solution.
 const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      // disable retries is required for tests to pass if ReactQuery is used
-      retry: false,
+  queryCache: new QueryCache({
+    onError(error, query) {
+      if (query.queryKey[0] === "payments") reportPaymentFailure(error);
     },
+  }),
+  defaultOptions: {
+    queries: { retry: false },
   },
 });
 
