@@ -83,3 +83,63 @@ it("restores a bookmarked search and updates the draft and rows on navigation", 
   expect(screen.queryByText("pay_205_1")).not.toBeInTheDocument();
   expect(onRequest).toHaveBeenCalledTimes(2);
 });
+
+function currencySelect() {
+  return screen.getByRole("combobox", { name: I18N.CURRENCY_FILTER_LABEL });
+}
+
+it("filters the submitted ID without applying draft edits and reuses the previous result", async () => {
+  const input = renderPage("/?search=pay_134&view=list");
+  await screen.findByText("pay_134_2");
+  fireEvent.change(input, { target: { value: "pay_205" } });
+  fireEvent.change(currencySelect(), { target: { value: "USD" } });
+
+  await screen.findByRole("cell", { name: "USD" });
+  await waitFor(() => expect(screen.getAllByRole("row")).toHaveLength(2));
+  expect(screen.getByRole("cell", { name: "pay_134_1" })).toBeInTheDocument();
+  expect(input).toHaveValue("pay_205");
+  const request = new URL(onRequest.mock.calls[1][0].request.url);
+  expect(Object.fromEntries(request.searchParams)).toEqual({
+    search: "pay_134", currency: "USD", page: "1", pageSize: "5",
+  });
+  await waitFor(() => expect(window.location.search).toContain("currency=USD"));
+
+  window.history.back();
+  await waitFor(() => expect(currencySelect()).toHaveValue(""));
+  expect(screen.getByRole("cell", { name: "pay_134_2" })).toBeInTheDocument();
+  expect(onRequest).toHaveBeenCalledTimes(2);
+});
+
+it("restores currency from the URL, keeps it on submit and clears both filters", async () => {
+  const input = renderPage("/?currency=ZAR&view=list");
+  expect(currencySelect()).toHaveValue("ZAR");
+  await screen.findByRole("cell", { name: "pay_205_9" });
+
+  fireEvent.change(input, { target: { value: "pay_456" } });
+  fireEvent.submit(screen.getByRole("search"));
+  await screen.findByRole("cell", { name: "pay_456_11" });
+  expect(screen.getAllByRole("row")).toHaveLength(2);
+  expect(screen.getByRole("cell", { name: "ZAR" })).toBeInTheDocument();
+  await waitFor(() => expect(window.location.search).toContain("search=pay_456"));
+
+  fireEvent.click(screen.getByRole("button", { name: I18N.CLEAR_FILTERS }));
+  await screen.findByText("pay_134_1");
+  expect(input).toHaveValue("");
+  expect(currencySelect()).toHaveValue("");
+  await waitFor(() => expect(window.location.search).toBe("?view=list"));
+});
+
+it("ignores unsupported currencies and clears a currency-only filter with a draft", async () => {
+  const input = renderPage("/?currency=XYZ");
+  await screen.findByText("pay_134_1");
+  expect(currencySelect()).toHaveValue("");
+  expect(new URL(onRequest.mock.calls[0][0].request.url).searchParams.has("currency")).toBe(false);
+
+  fireEvent.change(currencySelect(), { target: { value: "CZK" } });
+  await screen.findByRole("cell", { name: "pay_456_6" });
+  fireEvent.change(input, { target: { value: "draft" } });
+  fireEvent.click(screen.getByRole("button", { name: I18N.CLEAR_FILTERS }));
+  expect(input).toHaveValue("");
+  expect(currencySelect()).toHaveValue("");
+  expect(screen.getByText("pay_134_1")).toBeInTheDocument();
+});

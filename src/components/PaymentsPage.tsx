@@ -1,6 +1,6 @@
 import { classifyPaymentFailure, type PaymentFailure } from "../api/paymentFailure";
 import { I18N } from "../constants/i18n";
-import { usePaymentSearch } from "../hooks/usePaymentSearch";
+import { usePaymentFilters } from "../hooks/usePaymentFilters";
 import { PaymentSearch } from "./PaymentSearch";
 import { usePayments } from "../hooks/usePayments";
 import { Container, EmptyBox, ErrorBox, Spinner, Title } from "./components";
@@ -15,8 +15,8 @@ const errorMessages: Record<PaymentFailure, string> = {
 };
 
 export function PaymentsPage() {
-  const { search, applySearch } = usePaymentSearch();
-  const { data, isPending, error, refetch } = usePayments({ search });
+  const { search, currency, applySearch, applyCurrency, clearFilters } = usePaymentFilters();
+  const { data, isPending, error, refetch } = usePayments({ search, currency });
   const failure = error && classifyPaymentFailure(error).kind;
 
   function handleSearch(value: string) {
@@ -30,7 +30,13 @@ export function PaymentsPage() {
   return (
     <Container>
       <Title>{I18N.PAGE_TITLE}</Title>
-      <PaymentSearch search={search} onSearch={handleSearch} />
+      <PaymentSearch
+        search={search}
+        currency={currency}
+        onSearch={handleSearch}
+        onCurrencyChange={applyCurrency}
+        onClear={clearFilters}
+      />
       {isPending && (
         <div role="status">
           <Spinner aria-hidden="true" />

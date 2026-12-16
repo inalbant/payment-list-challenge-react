@@ -1,13 +1,24 @@
 import { useState } from "react";
+import { CURRENCIES } from "../constants";
+import type { Currency } from "../types/payment";
 import { I18N } from "../constants/i18n";
-import { ClearButton, FilterRow, SearchButton, SearchInput } from "./components";
+import { ClearButton, FilterRow, SearchButton, SearchInput, Select } from "./components";
 
 interface PaymentSearchProps {
   search: string;
+  currency?: Currency;
+  onCurrencyChange: (value: string) => void;
+  onClear: () => void;
   onSearch: (value: string) => void;
 }
 
-export function PaymentSearch({ search, onSearch }: PaymentSearchProps) {
+export function PaymentSearch({
+  search,
+  currency,
+  onSearch,
+  onCurrencyChange,
+  onClear,
+}: PaymentSearchProps) {
   const [draft, setDraft] = useState(search);
 
   const [previousSearch, setPreviousSearch] = useState(search);
@@ -18,8 +29,8 @@ export function PaymentSearch({ search, onSearch }: PaymentSearchProps) {
     setDraft(search);
   }
 
-  function submit(value: string) {
-    const trimmed = value.trim();
+  function submit() {
+    const trimmed = draft.trim();
     setDraft(trimmed);
     onSearch(trimmed);
   }
@@ -30,7 +41,7 @@ export function PaymentSearch({ search, onSearch }: PaymentSearchProps) {
       role="search"
       onSubmit={(event) => {
         event.preventDefault();
-        submit(draft);
+        submit();
       }}
     >
       <SearchInput
@@ -41,8 +52,24 @@ export function PaymentSearch({ search, onSearch }: PaymentSearchProps) {
         onChange={(event) => setDraft(event.target.value)}
       />
       <SearchButton type="submit">{I18N.SEARCH_BUTTON}</SearchButton>
-      {search && (
-        <ClearButton type="button" onClick={() => submit("")}>
+      <Select
+        aria-label={I18N.CURRENCY_FILTER_LABEL}
+        value={currency ?? ""}
+        onChange={(event) => onCurrencyChange(event.target.value)}
+      >
+        <option value="">{I18N.CURRENCIES_OPTION}</option>
+        {CURRENCIES.map((code) => (
+          <option key={code} value={code}>{code}</option>
+        ))}
+      </Select>
+      {(search || currency) && (
+        <ClearButton
+          type="button"
+          onClick={() => {
+            setDraft("");
+            onClear();
+          }}
+        >
           {I18N.CLEAR_FILTERS}
         </ClearButton>
       )}
