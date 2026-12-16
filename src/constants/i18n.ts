@@ -30,7 +30,15 @@ export const I18N = {
   NEXT_BUTTON: "Next ▶",
   PAGE_LABEL: "Page",
   
+  PAYMENT_STATUS: {
+    completed: "completed",
+    pending: "pending",
+    failed: "failed",
+    refunded: "refunded",
+  },
+
   // Messages
+  LOADING_PAYMENTS: "Loading payments…",
   NO_PAYMENTS_FOUND: "No payments found.",
   PAYMENT_NOT_FOUND: "Payment not found.",
   INTERNAL_SERVER_ERROR: "Internal server error. Please try again later.",
