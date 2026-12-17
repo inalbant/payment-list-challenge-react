@@ -1,6 +1,6 @@
 import { format } from "date-fns";
 import { I18N } from "../constants/i18n";
-import type { Payment } from "../types/payment";
+import type { PaymentRow } from "../types/payment";
 import {
   StatusBadge, Table, TableBodyWrapper, TableCell, TableHeader,
   TableHeaderRow, TableHeaderWrapper, TableRow, TableWrapper,
@@ -15,7 +15,7 @@ const headers = [
   I18N.TABLE_HEADER_STATUS,
 ];
 
-export function PaymentsTable({ payments }: { payments: Payment[] }) {
+export function PaymentsTable({ payments }: { payments: PaymentRow[] }) {
   return (
     <TableWrapper tabIndex={0} role="group" aria-label={I18N.TABLE_SCROLL_LABEL}>
       <Table aria-label={I18N.PAGE_TITLE}>

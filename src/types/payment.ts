@@ -21,8 +21,10 @@ export interface PaymentSearchParams {
   pageSize?: number;
 }
 
+export type PaymentRow = Pick<Payment, "id" | "customerName" | "currency" | "amount" | "status" | "date">;
+
 export interface PaymentSearchResponse {
-  payments: Payment[];
+  payments: PaymentRow[];
   total: number;
   page: number;
   pageSize: number;

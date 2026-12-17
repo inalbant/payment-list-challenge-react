@@ -1,4 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { http, HttpResponse } from "msw";
+import { API_URL } from "../constants";
+import { mockPayments134 } from "../mocks/mockPaymentsData";
 import { server } from "../mocks/node";
 import { getPayments } from "./getPayments";
 
@@ -38,6 +41,20 @@ describe("getPayments", () => {
     await expect(getPayments({ search })).rejects.toMatchObject({
       response: { status },
     });
+  });
+
+  it.each([
+    { page: 1, pageSize: 2, total: 4, rows: 2 },
+    { page: 2, pageSize: 3, total: 4, rows: 1 },
+    { page: 2, pageSize: 2, total: 5, rows: 3 },
+    { page: 2, pageSize: 2, total: 3, rows: 2 },
+    { page: 2, pageSize: 2, total: 4, rows: 0 },
+    { page: 2, pageSize: 2, total: 2, rows: 1 },
+  ])("rejects inconsistent pagination %j for page 2 of size 2", async ({ rows, ...metadata }) => {
+    server.use(http.get(`*${API_URL}`, () => HttpResponse.json({
+      ...metadata, payments: mockPayments134.slice(0, rows),
+    })));
+    await expect(getPayments({ page: 2, pageSize: 2 })).rejects.toThrow("Invalid payments response");
   });
 
   it("respects cancellation", async () => {
