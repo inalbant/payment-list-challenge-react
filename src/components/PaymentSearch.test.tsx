@@ -195,6 +195,27 @@ it("ignores unsupported currencies and clears a currency-only filter with a draf
   await waitFor(() => expect(window.location.search).toBe(""));
 });
 
+it("updates one live region across pages, searches and cached results", async () => {
+  const input = renderPage("/?search=pay_205&currency=USD");
+  const status = screen.getByRole("status");
+  expect(status).toHaveTextContent(I18N.LOADING_PAYMENTS);
+  await screen.findByText("pay_205_1");
+  expect(status).toHaveTextContent("6 payments found. Page 1 of 2.");
+
+  fireEvent.click(screen.getByRole("button", { name: I18N.NEXT_BUTTON }));
+  await screen.findByText("pay_205_17");
+  expect(status).toHaveTextContent("6 payments found. Page 2 of 2.");
+  fireEvent.click(screen.getByRole("button", { name: I18N.PREVIOUS_BUTTON }));
+  expect(status).toHaveTextContent("6 payments found. Page 1 of 2.");
+
+  fireEvent.change(input, { target: { value: "pay_134_1" } });
+  fireEvent.submit(screen.getByRole("search"));
+  await screen.findByText("pay_134_1");
+  expect(screen.getByRole("status")).toBe(status);
+  expect(status).toHaveTextContent("1 payment found. Page 1 of 1.");
+  await waitFor(() => expect(window.location.search).toContain("pay_134_1"));
+});
+
 it("pages through filtered results and returns to a fresh page without refetching", async () => {
   renderPage("/?search=pay_205&currency=USD");
   await screen.findByText("pay_205_1");

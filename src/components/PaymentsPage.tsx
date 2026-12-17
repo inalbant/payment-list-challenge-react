@@ -4,7 +4,7 @@ import { I18N } from "../constants/i18n";
 import { usePaymentFilters } from "../hooks/usePaymentFilters";
 import { PaymentSearch } from "./PaymentSearch";
 import { usePayments } from "../hooks/usePayments";
-import { Container, ErrorBox, Spinner, Title } from "./components";
+import { Container, EmptyBox, ErrorBox, Spinner, Title } from "./components";
 import { PaymentPagination } from "./PaymentPagination";
 import { PaymentsTable } from "./PaymentsTable";
 
@@ -26,6 +26,9 @@ export function PaymentsPage() {
   });
   const failure = error && classifyPaymentFailure(error).kind;
   const showCachedResults = data && (failure === "network" || failure === "server");
+
+  const visibleData = !failure || showCachedResults ? data : undefined;
+  const totalPages = data ? Math.ceil(data.total / data.pageSize) : 0;
 
   function handleSearch(value: string) {
     if (value === search && (failure || page === 1)) {
@@ -50,25 +53,29 @@ export function PaymentsPage() {
         onCurrencyChange={applyCurrency}
         onClear={clearFilters}
       />
-      <section ref={results} tabIndex={-1} aria-label={I18N.PAGE_TITLE} aria-busy={isLoading}>
-        {isPaused && <p role="status">{I18N.PAYMENTS_PAUSED}</p>}
-        {isLoading && (
-          <div role="status">
-            <Spinner aria-hidden="true" />
-            <span className="sr-only">{I18N.LOADING_PAYMENTS}</span>
-          </div>
+      <div role="status" aria-atomic="true">
+        {isPaused && <p>{I18N.PAYMENTS_PAUSED}</p>}
+        {isLoading && <span className="sr-only">{I18N.LOADING_PAYMENTS}</span>}
+        {!failure && !isPaused && data && data.payments.length > 0 && (
+          <span className="sr-only">{I18N.RESULTS_SUMMARY(data.total, data.page, totalPages)}</span>
         )}
+        {visibleData?.payments.length === 0 && (
+          <EmptyBox>{visibleData.total === 0 ? I18N.NO_PAYMENTS_FOUND : I18N.PAGE_OUT_OF_RANGE}</EmptyBox>
+        )}
+      </div>
+      <section ref={results} tabIndex={-1} aria-label={I18N.PAGE_TITLE} aria-busy={isLoading}>
+        {isLoading && <Spinner aria-hidden="true" />}
         {failure && (
           <ErrorBox role="alert">
             {showCachedResults ? I18N.REFRESH_FAILED : errorMessages[failure]}
           </ErrorBox>
         )}
-        {data && (!failure || showCachedResults) && (
+        {visibleData && (
           <>
-            {data.payments.length > 0 && <PaymentsTable payments={data.payments} />}
+            {visibleData.payments.length > 0 && <PaymentsTable payments={visibleData.payments} />}
             <PaymentPagination
-              page={data.page}
-              totalPages={Math.ceil(data.total / data.pageSize)}
+              page={visibleData.page}
+              totalPages={totalPages}
               onChange={handlePageChange}
             />
           </>

@@ -8,14 +8,11 @@ interface PaymentPaginationProps {
 }
 
 export function PaymentPagination({ page, totalPages, onChange }: PaymentPaginationProps) {
-  if (totalPages === 0) {
-    return <EmptyBox role="status">{I18N.NO_PAYMENTS_FOUND}</EmptyBox>;
-  }
+  if (totalPages === 0) return null;
 
   if (page > totalPages) {
     return (
-      <EmptyBox role="status">
-        <p>{I18N.PAGE_OUT_OF_RANGE}</p>
+      <EmptyBox>
         <PaginationButton type="button" onClick={() => onChange(totalPages)}>
           {I18N.LAST_PAGE}
         </PaginationButton>
@@ -28,7 +25,7 @@ export function PaymentPagination({ page, totalPages, onChange }: PaymentPaginat
       <PaginationButton type="button" disabled={page === 1} onClick={() => onChange(page - 1)}>
         {I18N.PREVIOUS_BUTTON}
       </PaginationButton>
-      <p role="status">{I18N.PAGE_LABEL} {page}</p>
+      <p>{I18N.PAGE_LABEL} {page}</p>
       <PaginationButton type="button" disabled={page === totalPages} onClick={() => onChange(page + 1)}>
         {I18N.NEXT_BUTTON}
       </PaginationButton>
