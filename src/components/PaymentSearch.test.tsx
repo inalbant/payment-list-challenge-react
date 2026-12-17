@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom";
 import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import axios from "axios";
 import { http, HttpResponse } from "msw";
 import { API_URL } from "../constants";
 import { NuqsAdapter } from "nuqs/adapters/react";
@@ -56,6 +57,36 @@ it("pauses an offline search and fetches it once on reconnect", async () => {
   await screen.findByText("pay_134_1");
   expect(onRequest).toHaveBeenCalledTimes(1);
   expect(screen.queryByText(I18N.PAYMENTS_PAUSED)).not.toBeInTheDocument();
+});
+
+it("cancels a slow search and keeps the newer result when the old handler finishes", async () => {
+  let release!: () => void;
+  const blocked = new Promise<void>((resolve) => { release = resolve; });
+  const get = vi.spyOn(axios, "get");
+  const started = vi.fn();
+  const finished = vi.fn();
+  server.use(http.get(`*${API_URL}`, async () => {
+    started();
+    await blocked;
+    finished();
+    return HttpResponse.json({ payments: [], total: 0, page: 1, pageSize: 5 });
+  }, { once: true }));
+
+  const input = renderPage("/?search=slow");
+  try {
+    await waitFor(() => expect(started).toHaveBeenCalledOnce());
+    fireEvent.change(input, { target: { value: "pay_134_2" } });
+    fireEvent.submit(screen.getByRole("search"));
+    await screen.findByText("pay_134_2");
+    expect(get.mock.calls[0][1]?.signal?.aborted).toBe(true);
+  } finally {
+    release();
+  }
+
+  await waitFor(() => expect(finished).toHaveBeenCalledOnce());
+  await waitFor(() => expect(window.location.search).toBe("?search=pay_134_2"));
+  expect(screen.getByRole("cell", { name: "pay_134_2" })).toBeInTheDocument();
+  expect(screen.queryByText(I18N.NO_PAYMENTS_FOUND)).not.toBeInTheDocument();
 });
 
 it("keeps typing local, submits a trimmed ID and clears back to cached results", async () => {
