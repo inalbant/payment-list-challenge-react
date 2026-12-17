@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { CURRENCIES } from "../constants";
 import type { Currency } from "../types/payment";
 import { I18N } from "../constants/i18n";
-import { ClearButton, FilterRow, SearchButton, SearchInput, Select } from "./components";
+import { ClearButton, FilterField, FilterRow, SearchButton, SearchInput, Select } from "./components";
 
 interface PaymentSearchProps {
   search: string;
@@ -44,25 +44,29 @@ export function PaymentSearch({
         submit();
       }}
     >
-      <SearchInput
-        ref={input}
-        type="search"
-        aria-label={I18N.SEARCH_LABEL}
-        placeholder={I18N.SEARCH_PLACEHOLDER}
-        value={draft}
-        onChange={(event) => setDraft(event.target.value)}
-      />
+      <FilterField>
+        <span>{I18N.SEARCH_LABEL}</span>
+        <SearchInput
+          ref={input}
+          type="search"
+          placeholder={I18N.SEARCH_PLACEHOLDER}
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+        />
+      </FilterField>
       <SearchButton type="submit">{I18N.SEARCH_BUTTON}</SearchButton>
-      <Select
-        aria-label={I18N.CURRENCY_FILTER_LABEL}
-        value={currency ?? ""}
-        onChange={(event) => onCurrencyChange(event.target.value)}
-      >
-        <option value="">{I18N.CURRENCIES_OPTION}</option>
-        {CURRENCIES.map((code) => (
-          <option key={code} value={code}>{code}</option>
-        ))}
-      </Select>
+      <FilterField>
+        <span>{I18N.CURRENCY_FILTER_LABEL}</span>
+        <Select
+          value={currency ?? ""}
+          onChange={(event) => onCurrencyChange(event.target.value)}
+        >
+          <option value="">{I18N.CURRENCIES_OPTION}</option>
+          {CURRENCIES.map((code) => (
+            <option key={code} value={code}>{code}</option>
+          ))}
+        </Select>
+      </FilterField>
       {(search || currency) && (
         <ClearButton
           type="button"

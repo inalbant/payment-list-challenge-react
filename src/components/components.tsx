@@ -22,8 +22,27 @@ export const FilterRow = styled.div`
 
   @media (min-width: 768px) {
     flex-direction: row;
-    align-items: center;
+    align-items: flex-end;
     gap: 1rem;
+  }
+`;
+
+export const FilterField = styled.label`
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+
+  > span {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #374151;
+  }
+
+  @media (min-width: 768px) {
+    &:first-child {
+      width: 50%;
+    }
   }
 `;
 
@@ -37,10 +56,6 @@ export const SearchInput = styled.input`
   &:focus {
     border-color: rgb(61, 70, 83);
     box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.4);
-  }
-
-  @media (min-width: 768px) {
-    width: 50%;
   }
 `;
 

@@ -15,9 +15,14 @@ it("supports keyboard search, clearing and pagination without losing focus", asy
   render(<App />);
   await screen.findByText("pay_134_1");
   const input = screen.getByRole("searchbox", { name: I18N.SEARCH_LABEL });
+  const currency = screen.getByRole("combobox", { name: I18N.CURRENCY_FILTER_LABEL });
+  expect(screen.getByLabelText(I18N.SEARCH_LABEL)).toBe(input);
+  expect(screen.getByLabelText(I18N.CURRENCY_FILTER_LABEL)).toBe(currency);
   await user.tab();
   expect(input).toHaveFocus();
   await user.keyboard("pay_134_2{Enter}");
+  expect(screen.getByText(I18N.SEARCH_LABEL)).toBeVisible();
+  expect(screen.getByText(I18N.CURRENCY_FILTER_LABEL)).toBeVisible();
   await waitFor(() => expect(screen.getAllByRole("row")).toHaveLength(2));
   expect(input).toHaveFocus();
 
