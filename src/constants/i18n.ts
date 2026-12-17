@@ -11,7 +11,7 @@ export const I18N = {
   CURRENCY_FILTER_LABEL: "Filter by currency",
   
   // Filter options
-  CURRENCIES_OPTION: "Currencies",
+  CURRENCIES_OPTION: "All",
   
   // Button text
   TRY_AGAIN: "Try again",

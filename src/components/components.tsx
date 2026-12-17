@@ -23,7 +23,10 @@ export const FilterRow = styled.div`
   @media (min-width: 768px) {
     flex-direction: row;
     align-items: flex-end;
-    gap: 1rem;
+
+    > button {
+      white-space: nowrap;
+    }
   }
 `;
 
@@ -40,8 +43,10 @@ export const FilterField = styled.label`
   }
 
   @media (min-width: 768px) {
+    flex-shrink: 0;
+
     &:first-child {
-      width: 50%;
+      flex: 0 1 50%;
     }
   }
 `;
@@ -60,7 +65,11 @@ export const SearchInput = styled.input`
 `;
 
 export const Select = styled.select`
-  padding: 0.5rem;
+  appearance: none;
+  padding: 0.5rem 2.5rem 0.5rem 0.875rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23475569' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
   border: 1px solid #6b7280;
   border-radius: 0.375rem;
   background-color: white;
@@ -73,7 +82,13 @@ export const Select = styled.select`
   }
 
   @media (min-width: 768px) {
-    min-width: 120px;
+    min-width: 9rem;
+  }
+
+  @media (forced-colors: active) {
+    appearance: auto;
+    background-image: none;
+    padding-right: 0.5rem;
   }
 `;
 

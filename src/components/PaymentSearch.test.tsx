@@ -138,6 +138,21 @@ function currencySelect() {
   return screen.getByRole("combobox", { name: I18N.CURRENCY_FILTER_LABEL });
 }
 
+it("defaults to All and removes only the currency when All is reselected", async () => {
+  renderPage("/?search=pay_134");
+  await screen.findByText("pay_134_2");
+  const select = currencySelect();
+  expect(select).toHaveDisplayValue("All");
+  fireEvent.change(select, { target: { value: "USD" } });
+  await waitFor(() => expect(screen.getAllByRole("row")).toHaveLength(2));
+  await waitFor(() => expect(window.location.search).toContain("currency=USD"));
+
+  fireEvent.change(select, { target: { value: "" } });
+  expect(select).toHaveDisplayValue("All");
+  await screen.findByText("pay_134_2");
+  await waitFor(() => expect(window.location.search).toBe("?search=pay_134"));
+});
+
 it("filters the submitted ID without applying draft edits and reuses the previous result", async () => {
   const input = renderPage("/?search=pay_134&view=list");
   await screen.findByText("pay_134_2");
