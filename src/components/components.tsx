@@ -199,14 +199,32 @@ export const EmptyBox = styled.div`
 
 export const PaginationRow = styled.div`
   display: flex;
-  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.75rem;
   align-items: center;
-  padding: 0.75rem 1rem;
+  justify-content: center;
+  padding: 0.75rem 0;
   border-top: 1px solid #e5e7eb;
   font-size: 0.875rem;
   color: #374151;
+`;
+
+export const PageJump = styled.form`
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  input {
+    width: 4.5rem;
+    margin-left: 0.5rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid #6b7280;
+    border-radius: 0.375rem;
+  }
+
+  @media (min-width: 640px) {
+    margin-left: auto;
+  }
 `;
 
 export const PaginationButton = styled.button`
@@ -214,6 +232,10 @@ export const PaginationButton = styled.button`
   border: 1px solid #6b7280;
   border-radius: 0.375rem;
   transition: background-color 0.2s ease;
+
+  @media (max-width: 399px) {
+    padding-inline: 0.375rem;
+  }
 
   &:hover:not(:disabled) {
     background-color: #f3f4f6;

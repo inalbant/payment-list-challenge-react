@@ -228,7 +228,32 @@ it("updates one live region across pages, searches and cached results", async ()
   await screen.findByText("pay_134_1");
   expect(screen.getByRole("status")).toBe(status);
   expect(status).toHaveTextContent("1 payment found. Page 1 of 1.");
+  expect(screen.getByText("Page 1 of 1")).toBeVisible();
+  expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
   await waitFor(() => expect(window.location.search).toContain("pay_134_1"));
+});
+
+it("jumps directly to a filtered page and rejects invalid page numbers", async () => {
+  renderPage("/?search=pay_456");
+  await screen.findByText("Page 1 of 3");
+  const input = screen.getByRole("spinbutton", { name: I18N.JUMP_TO_PAGE });
+  const go = screen.getByRole("button", { name: I18N.GO_BUTTON });
+  for (const value of ["", "0", "1.5", "4"]) {
+    fireEvent.change(input, { target: { value } });
+    expect(input).toBeInvalid();
+    fireEvent.click(go);
+  }
+  expect(onRequest).toHaveBeenCalledTimes(1);
+
+  fireEvent.change(input, { target: { value: "3" } });
+  fireEvent.click(go);
+  await screen.findByText("pay_456_15");
+  expect(screen.getByText("Page 3 of 3")).toBeVisible();
+  expect(screen.getByRole("region")).toHaveFocus();
+  expect(screen.getByRole("button", { name: I18N.NEXT_BUTTON })).toBeDisabled();
+  await waitFor(() => expect(window.location.search).toBe("?search=pay_456&page=3"));
+  expect(onRequest).toHaveBeenCalledTimes(2);
+  expect(new URL(onRequest.mock.calls[1][0].request.url).searchParams.get("page")).toBe("3");
 });
 
 it("pages through filtered results and returns to a fresh page without refetching", async () => {
@@ -239,7 +264,7 @@ it("pages through filtered results and returns to a fresh page without refetchin
   expect(screen.getByText(I18N.LOADING_PAYMENTS)).toBeInTheDocument();
 
   await screen.findByText("pay_205_17");
-  expect(screen.getByText(`${I18N.PAGE_LABEL} 2`)).toBeInTheDocument();
+  expect(screen.getByText("Page 2 of 2")).toBeInTheDocument();
   expect(screen.getAllByRole("row")).toHaveLength(2);
   expect(screen.getByRole("button", { name: I18N.NEXT_BUTTON })).toBeDisabled();
   const request = new URL(onRequest.mock.calls[1][0].request.url);
@@ -267,7 +292,7 @@ it("offers the last available page for an out-of-range bookmark", async () => {
   renderPage("/?search=pay_456&page=999");
   fireEvent.click(await screen.findByRole("button", { name: I18N.LAST_PAGE }));
   await screen.findByText("pay_456_15");
-  expect(screen.getByText(`${I18N.PAGE_LABEL} 3`)).toBeInTheDocument();
+  expect(screen.getByText("Page 3 of 3")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: I18N.NEXT_BUTTON })).toBeDisabled();
   await waitFor(() => expect(window.location.search).toContain("page=3"));
 });

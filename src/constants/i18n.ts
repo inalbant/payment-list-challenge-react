@@ -33,7 +33,9 @@ export const I18N = {
   NEXT_BUTTON: "Next ▶",
   RESULTS_SUMMARY: (total: number, page: number, pages: number) =>
     `${total} ${total === 1 ? "payment" : "payments"} found. Page ${page} of ${pages}.`,
-  PAGE_LABEL: "Page",
+  PAGE_LABEL: (page: number, pages: number) => `Page ${page} of ${pages}`,
+  JUMP_TO_PAGE: "Go to page",
+  GO_BUTTON: "Go",
   PAGINATION_LABEL: "Payment pages",
   PAGE_OUT_OF_RANGE: "This page is beyond the available results.",
   LAST_PAGE: "Go to last page",

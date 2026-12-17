@@ -40,7 +40,7 @@ For an uncached query, `isPending` can mean either fetching or waiting for conne
 
 Unconditional `keepPreviousData` could show USD records under a newly selected GBP filter. The loading state can shift the layout on a slow connection. If that becomes disruptive, retain rows only during page-only transitions, mark them as updating and keep the visible page label consistent with those rows. A stable results region currently receives keyboard focus during pagination.
 
-The server filters before slicing the page. Its filtered total determines the last page, including when the last page is full. This assumes a stable ordering. If new payments frequently move records between pages, cursor pagination would reduce skipped or repeated records at the cost of simple numbered deep links and a changed API contract.
+The server filters before slicing the page. On multi-page results, enter a page number and press Enter or Go to request that page directly with the current filters. Its filtered total determines the last page, including when the last page is full. This assumes a stable ordering. If new payments frequently move records between pages, cursor pagination would reduce skipped or repeated records at the cost of simple numbered deep links and a changed API contract.
 
 ## API assumptions and limits
 
