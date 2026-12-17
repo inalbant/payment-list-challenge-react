@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom";
 import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NuqsAdapter } from "nuqs/adapters/react";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { I18N } from "../constants/i18n";
@@ -214,6 +214,25 @@ it.each(["currency", "search"])("resets the page in the same request as a %s cha
   expect(screen.getByRole("button", { name: I18N.PREVIOUS_BUTTON })).toBeDisabled();
   await waitFor(() => expect(window.location.search).not.toContain("page="));
   expect(onRequest).toHaveBeenCalledTimes(2);
+});
+
+it("refreshes a stale search once without changing the URL", async () => {
+  const url = "/?search=pay_134_2";
+  renderPage(url);
+  await screen.findByText("pay_134_2");
+
+  const [query] = client.getQueryCache().getAll();
+  await act(async () => {
+    client.setQueryData(query.queryKey, query.state.data, { updatedAt: Date.now() - 31_000 });
+  });
+  await waitFor(() => expect(query.isStale()).toBe(true));
+
+  const form = screen.getByRole("search");
+  fireEvent.submit(form);
+  fireEvent.submit(form);
+  await waitFor(() => expect(query.isStale()).toBe(false));
+  expect(onRequest).toHaveBeenCalledTimes(2);
+  expect(window.location.search).toBe("?search=pay_134_2");
 });
 
 it("ignores duplicate submissions and removes a whitespace-only search", async () => {

@@ -22,7 +22,6 @@ export function usePaymentFilters() {
   );
 
   function applySearch(value: string) {
-    if (value === search && page === 1) return;
     void setParams({ search: value || null, page: null });
   }
 

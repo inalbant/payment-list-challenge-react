@@ -21,12 +21,14 @@ export function PaymentsPage() {
   const {
     search, currency, page, changePage, applySearch, applyCurrency, clearFilters,
   } = usePaymentFilters();
-  const { data, isLoading, isPaused, error, refetch } = usePayments({ search, currency, page });
+  const { data, isLoading, isPaused, isStale, error, refetch } = usePayments({
+    search, currency, page,
+  });
   const failure = error && classifyPaymentFailure(error).kind;
 
   function handleSearch(value: string) {
-    if (failure && value === search) {
-      void refetch();
+    if (value === search && (failure || page === 1)) {
+      if (failure || isStale) void refetch({ cancelRefetch: false });
       return;
     }
     applySearch(value);

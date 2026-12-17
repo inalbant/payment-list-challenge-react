@@ -34,7 +34,7 @@ GET /api/payments?search=pay_205&currency=USD&page=2&pageSize=5
 
 ## Freshness and navigation
 
-The 30-second freshness window lets users revisit a recent page without another request. After it expires, a later visit or window focus can trigger a background refresh. There is no polling, so a continuously open page can show older statuses. A reload restores URL state and starts with an empty in-memory cache. The freshness window is a demo choice to revisit against product requirements.
+The 30-second freshness window lets users revisit a recent page without another request. After it expires, submitting the same search on page one, revisiting a page or focusing the window can trigger a background refresh. Repeated submissions share an in-flight request. Submitting from a later page returns to page one unless retrying a failure. There is no polling, so a continuously open page can show older statuses. A reload restores URL state and starts with an empty in-memory cache. The freshness window is a demo choice to revisit against product requirements.
 
 For an uncached query, `isPending` can mean either fetching or waiting for connectivity. The spinner and busy state use `isLoading` (pending and fetching). When `isPaused` is true, the page announces that it is waiting for a connection. TanStack Query resumes the request on reconnect. A paused background refresh can leave cached rows visible.
 
