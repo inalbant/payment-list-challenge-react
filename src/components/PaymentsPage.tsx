@@ -25,6 +25,7 @@ export function PaymentsPage() {
     search, currency, page,
   });
   const failure = error && classifyPaymentFailure(error).kind;
+  const showCachedResults = data && (failure === "network" || failure === "server");
 
   function handleSearch(value: string) {
     if (value === search && (failure || page === 1)) {
@@ -57,8 +58,12 @@ export function PaymentsPage() {
             <span className="sr-only">{I18N.LOADING_PAYMENTS}</span>
           </div>
         )}
-        {failure && <ErrorBox role="alert">{errorMessages[failure]}</ErrorBox>}
-        {!failure && data && (
+        {failure && (
+          <ErrorBox role="alert">
+            {showCachedResults ? I18N.REFRESH_FAILED : errorMessages[failure]}
+          </ErrorBox>
+        )}
+        {data && (!failure || showCachedResults) && (
           <>
             {data.payments.length > 0 && <PaymentsTable payments={data.payments} />}
             <PaymentPagination

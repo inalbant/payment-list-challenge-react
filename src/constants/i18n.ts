@@ -49,6 +49,7 @@ export const I18N = {
   NO_PAYMENTS_FOUND: "No payments found.",
   PAYMENT_NOT_FOUND: "Payment not found.",
   INTERNAL_SERVER_ERROR: "Internal server error. Please try again later.",
+  REFRESH_FAILED: "Could not refresh payments. These results may be out of date. Search again to retry.",
   NETWORK_ERROR: "Could not reach the payments service. Check your connection and try again.",
   UNAUTHORIZED: "Please sign in to view payments.",
   SOMETHING_WENT_WRONG: "Something went wrong!",

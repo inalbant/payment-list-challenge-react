@@ -1,6 +1,8 @@
 import "@testing-library/jest-dom";
 import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
+import { API_URL } from "../constants";
 import { NuqsAdapter } from "nuqs/adapters/react";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { I18N } from "../constants/i18n";
@@ -18,6 +20,8 @@ beforeAll(() => {
 afterEach(() => {
   cleanup();
   client.clear();
+  server.resetHandlers();
+  vi.restoreAllMocks();
   onlineManager.setOnline(true);
   onRequest.mockClear();
   window.history.replaceState(null, "", "/");
@@ -214,6 +218,41 @@ it.each(["currency", "search"])("resets the page in the same request as a %s cha
   expect(screen.getByRole("button", { name: I18N.PREVIOUS_BUTTON })).toBeDisabled();
   await waitFor(() => expect(window.location.search).not.toContain("page="));
   expect(onRequest).toHaveBeenCalledTimes(2);
+});
+
+it.each([503, "network"])("warns on a %s refresh failure and retries the same page", async (status) => {
+  renderPage("/?search=pay_205&currency=USD&page=2");
+  await screen.findByText("pay_205_17");
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  server.use(http.get(`*${API_URL}`, () =>
+    status === "network" ? HttpResponse.error() : new HttpResponse(null, { status: Number(status) }),
+    { once: true },
+  ));
+
+  await act(async () => { await client.invalidateQueries(); });
+  expect(await screen.findByRole("alert")).toHaveTextContent(I18N.REFRESH_FAILED);
+  expect(screen.getByText("pay_205_17")).toBeInTheDocument();
+
+  fireEvent.submit(screen.getByRole("search"));
+  await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+  expect(screen.getByText("pay_205_17")).toBeInTheDocument();
+  expect(onRequest).toHaveBeenCalledTimes(3);
+  expect(new URL(onRequest.mock.calls[2][0].request.url).searchParams.get("page")).toBe("2");
+});
+
+it.each([
+  [401, I18N.UNAUTHORIZED],
+  [404, I18N.PAYMENT_NOT_FOUND],
+  [200, I18N.SOMETHING_WENT_WRONG],
+] as const)("hides cached rows after an unusable refresh response (%s)", async (status, message) => {
+  renderPage("/");
+  await screen.findByText("pay_134_1");
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  server.use(http.get(`*${API_URL}`, () => HttpResponse.json({}, { status })));
+
+  await act(async () => { await client.invalidateQueries(); });
+  expect(await screen.findByRole("alert")).toHaveTextContent(message);
+  expect(screen.queryByRole("table")).not.toBeInTheDocument();
 });
 
 it("refreshes a stale search once without changing the URL", async () => {
