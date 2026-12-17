@@ -45,6 +45,7 @@ export const I18N = {
 
   // Messages
   LOADING_PAYMENTS: "Loading payments…",
+  PAYMENTS_PAUSED: "You’re offline. Payments will load when you reconnect.",
   NO_PAYMENTS_FOUND: "No payments found.",
   PAYMENT_NOT_FOUND: "Payment not found.",
   INTERNAL_SERVER_ERROR: "Internal server error. Please try again later.",
@@ -55,4 +56,4 @@ export const I18N = {
   // Fallback values
   EMPTY_CUSTOMER: "—",
   EMPTY_CURRENCY: "—",
-} as const; 
+} as const;

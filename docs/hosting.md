@@ -44,4 +44,4 @@ npx playwright install --only-shell chromium
 npm run smoke:demo
 ```
 
-The health check verifies that Nginx responds. The Chromium test separately checks that a service worker answered the payments request, five rows appeared, pagination survived reload, and the app recovered from a simulated server error.
+The health check verifies that Nginx responds. The Chromium test separately checks that a service worker answered the payments request, five rows appeared, pagination survived reload, and the app recovered from a simulated server error and an offline search. A fresh browser context then rejects worker registration. The test expects a startup event, a visible alert, no search box and zero payments requests.

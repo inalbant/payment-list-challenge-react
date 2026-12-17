@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NuqsAdapter } from "nuqs/adapters/react";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
@@ -18,6 +18,7 @@ beforeAll(() => {
 afterEach(() => {
   cleanup();
   client.clear();
+  onlineManager.setOnline(true);
   onRequest.mockClear();
   window.history.replaceState(null, "", "/");
 });
@@ -38,6 +39,20 @@ function renderPage(url: string) {
   );
   return screen.getByRole("searchbox", { name: I18N.SEARCH_LABEL });
 }
+
+it("pauses an offline search and fetches it once on reconnect", async () => {
+  onlineManager.setOnline(false);
+  renderPage("/?search=pay_134_1");
+  expect(screen.getByRole("status")).toHaveTextContent(I18N.PAYMENTS_PAUSED);
+  expect(screen.getByRole("region")).toHaveAttribute("aria-busy", "false");
+  expect(screen.queryByText(I18N.LOADING_PAYMENTS)).not.toBeInTheDocument();
+  expect(onRequest).not.toHaveBeenCalled();
+
+  onlineManager.setOnline(true);
+  await screen.findByText("pay_134_1");
+  expect(onRequest).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText(I18N.PAYMENTS_PAUSED)).not.toBeInTheDocument();
+});
 
 it("keeps typing local, submits a trimmed ID and clears back to cached results", async () => {
   const input = renderPage("/?view=list#results");

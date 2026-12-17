@@ -11,7 +11,7 @@ Run `npm run dev`, open the browser console and enable debug or verbose messages
 | Search for `pay_500` | `payments.fetch.failed` with `server` | HTTP 5xx. Submitting again makes a new attempt. |
 | Search for `401` | `payments.fetch.failed` with `unauthorized` | Track access failures separately from service availability. |
 
-Other failure kinds are `network`, `invalidResponse` and `unexpected`. Requests served from a fresh cache and cancelled requests produce no event. A background refresh does count. Each retry is a separate attempt.
+Other failure kinds are `network`, `invalidResponse` and `unexpected`. Timeouts count as network failures. Requests served from a fresh cache, cancelled requests and queries paused before dispatch produce no request event. A background refresh does count. Each retry is a separate attempt.
 
 React reports `react.caught`, `react.uncaught` or `react.recoverable` through the root callbacks. The payments error boundary offers a retry for rendering failures. If the development mock worker cannot start, `mock.start.failed` is logged and search stays unavailable.
 

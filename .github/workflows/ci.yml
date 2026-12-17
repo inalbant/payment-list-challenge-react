@@ -34,5 +34,5 @@ jobs:
         run: |
           docker run --detach --rm --name payment-demo --publish 127.0.0.1:8080:8080 payment-search:demo
           trap 'docker stop payment-demo' EXIT
-          curl --retry 10 --retry-connrefused --retry-delay 1 --fail http://127.0.0.1:8080/healthz
+          curl --retry 10 --retry-all-errors --retry-delay 1 --fail http://127.0.0.1:8080/healthz
           npm run smoke:demo

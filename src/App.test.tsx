@@ -7,18 +7,11 @@ import {
   describe,
   expect,
   test,
-  vi,
 } from "vitest";
 import { server } from "./mocks/node";
 import App from "./App";
 import { I18N } from "./constants/i18n";
 import { format } from 'date-fns';
-
-// Isolate queued URL writes per test. PaymentSearch.test.tsx exercises real history.
-vi.mock("nuqs/adapters/react", async () => {
-  const { withNuqsTestingAdapter } = await import("nuqs/adapters/testing");
-  return { NuqsAdapter: withNuqsTestingAdapter({ hasMemory: true }) };
-});
 
 // Helper function to robustly check for error messages with better debugging
 export const waitForErrorMessage = async (expectedMessage: string, timeout = 10000) => {
@@ -26,7 +19,7 @@ export const waitForErrorMessage = async (expectedMessage: string, timeout = 100
     await waitFor(() => {
       expect(screen.getByText(expectedMessage)).toBeInTheDocument();
     }, { timeout });
-  } catch {
+  } catch (error) {
     // If the expected message isn't found, let's see what error messages are actually on the page
     const errorElements = screen.queryAllByText(/error|not found|server/i);
     const errorTexts = errorElements.map(el => el.textContent).filter(Boolean);

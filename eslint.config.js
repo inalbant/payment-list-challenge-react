@@ -32,4 +32,11 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // Preserve the supplied acceptance suite, including its unused catch binding.
+    files: ['src/App.test.tsx'],
+    rules: {
+      '@typescript-eslint/no-unused-vars': ['error', { caughtErrorsIgnorePattern: '^error$' }],
+    },
+  },
 )

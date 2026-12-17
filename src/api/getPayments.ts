@@ -1,8 +1,10 @@
 import axios from "axios";
 import { classifyPaymentFailure } from "./paymentFailure";
 import { reportRequest } from "../observability/telemetry";
-import { API_URL } from "../constants";
-import type { PaymentSearchParams, PaymentSearchResponse } from "../types/payment";
+import { API_URL, CURRENCIES, PAYMENT_STATUSES } from "../constants";
+import type { Payment, PaymentSearchParams, PaymentSearchResponse } from "../types/payment";
+
+const REQUEST_TIMEOUT_MS = 10_000;
 
 export function paymentParams(
   { search, currency, page = 1, pageSize = 5 }: PaymentSearchParams = {},
@@ -23,6 +25,7 @@ export async function getPayments(
   try {
     response = await axios.get<PaymentSearchResponse>(API_URL, {
       params: paymentParams(params),
+      timeout: REQUEST_TIMEOUT_MS,
       signal,
     });
   } catch (error) {
@@ -43,15 +46,23 @@ export async function getPayments(
   return data;
 }
 
+function hasValidDisplayFields(payment: Payment) {
+  return (
+    typeof payment?.id === "string" && payment.id.trim() !== "" &&
+    PAYMENT_STATUSES.includes(payment.status) &&
+    (payment.customerName == null || typeof payment.customerName === "string") &&
+    (payment.currency == null || CURRENCIES.includes(payment.currency)) &&
+    Number.isFinite(payment.amount) &&
+    typeof payment.date === "string" && !Number.isNaN(Date.parse(payment.date))
+  );
+}
+
 function isInvalidResponse(data: PaymentSearchResponse) {
   return (
     !Array.isArray(data?.payments) ||
     !Number.isSafeInteger(data.total) || data.total < 0 ||
     !isPositiveInteger(data.page) ||
     !isPositiveInteger(data.pageSize) ||
-    data.payments.some(payment =>
-      !Number.isFinite(payment?.amount) ||
-      typeof payment.date !== "string" || Number.isNaN(Date.parse(payment.date))
-    )
+    !data.payments.every(hasValidDisplayFields)
   );
 }

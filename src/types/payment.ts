@@ -1,4 +1,4 @@
-import type { CURRENCIES } from "../constants";
+import type { CURRENCIES, PAYMENT_STATUSES } from "../constants";
 
 export type Currency = (typeof CURRENCIES)[number];
 
@@ -8,7 +8,7 @@ export interface Payment {
   customerAddress: string;
   amount: number;
   currency?: Currency | null;
-  status: "completed" | "pending" | "failed" | "refunded";
+  status: (typeof PAYMENT_STATUSES)[number];
   date: string;
   description: string;
   clientId?: string;

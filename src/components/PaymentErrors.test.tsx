@@ -1,4 +1,5 @@
 import "@testing-library/jest-dom";
+import axios, { AxiosError } from "axios";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
@@ -60,6 +61,20 @@ it("distinguishes a network failure from an HTTP response", async () => {
   });
 });
 
+it("bounds each request and lets the user retry after a timeout", async () => {
+  const get = vi.spyOn(axios, "get").mockRejectedValueOnce(
+    new AxiosError("timeout", AxiosError.ECONNABORTED),
+  );
+  const log = openSearch("pay_134_3");
+  expect(await screen.findByRole("alert")).toHaveTextContent(I18N.NETWORK_ERROR);
+  expect(get).toHaveBeenCalledWith(API_URL, expect.objectContaining({ timeout: 10_000 }));
+  expect(log).toHaveBeenCalledWith("payments.fetch.failed", expect.objectContaining({ kind: "network" }));
+
+  fireEvent.click(screen.getByRole("button", { name: I18N.SEARCH_BUTTON }));
+  await screen.findByText("pay_134_3");
+  expect(get).toHaveBeenCalledTimes(2);
+});
+
 it("shows a sign-in message for a 401", async () => {
   openSearch("401");
   expect(await screen.findByRole("alert")).toHaveTextContent(I18N.UNAUTHORIZED);
@@ -83,9 +98,17 @@ it("distinguishes a successful empty page from an API error", async () => {
 });
 
 it.each([
-  { date: "not-a-date", amount: 12 },
-  { date: "2024-04-15", amount: null },
-])("reports an unusable payment without crashing the table", async (payment) => {
+  { id: " " },
+  { id: 42 },
+  { status: "unknown" },
+  { customerName: { name: "invalid" } },
+  { currency: "XYZ" },
+  { date: "not-a-date" },
+  { amount: null },
+])("rejects malformed display fields %j before rendering", async (invalid) => {
+  const payment = {
+    id: "pay_test", date: "2024-04-15", amount: 12, status: "completed", ...invalid,
+  };
   server.use(http.get(`*${API_URL}`, () => HttpResponse.json({
     payments: [payment], total: 1, page: 1, pageSize: 5,
   })));

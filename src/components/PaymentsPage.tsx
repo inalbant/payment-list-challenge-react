@@ -21,7 +21,7 @@ export function PaymentsPage() {
   const {
     search, currency, page, changePage, applySearch, applyCurrency, clearFilters,
   } = usePaymentFilters();
-  const { data, isPending, error, refetch } = usePayments({ search, currency, page });
+  const { data, isLoading, isPaused, error, refetch } = usePayments({ search, currency, page });
   const failure = error && classifyPaymentFailure(error).kind;
 
   function handleSearch(value: string) {
@@ -47,8 +47,9 @@ export function PaymentsPage() {
         onCurrencyChange={applyCurrency}
         onClear={clearFilters}
       />
-      <section ref={results} tabIndex={-1} aria-label={I18N.PAGE_TITLE} aria-busy={isPending}>
-        {isPending && (
+      <section ref={results} tabIndex={-1} aria-label={I18N.PAGE_TITLE} aria-busy={isLoading}>
+        {isPaused && <p role="status">{I18N.PAYMENTS_PAUSED}</p>}
+        {isLoading && (
           <div role="status">
             <Spinner aria-hidden="true" />
             <span className="sr-only">{I18N.LOADING_PAYMENTS}</span>
