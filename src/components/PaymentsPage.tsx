@@ -4,9 +4,9 @@ import { I18N } from "../constants/i18n";
 import { usePaymentFilters } from "../hooks/usePaymentFilters";
 import { PaymentSearch } from "./PaymentSearch";
 import { usePayments } from "../hooks/usePayments";
-import { Container, EmptyBox, ErrorBox, Spinner, Title } from "./components";
+import { Container, EmptyBox, ErrorBox, Title } from "./components";
 import { PaymentPagination } from "./PaymentPagination";
-import { PaymentsTable } from "./PaymentsTable";
+import { PaymentsTable, PaymentsTableSkeleton } from "./PaymentsTable";
 
 const errorMessages: Record<PaymentFailure, string> = {
   notFound: I18N.PAYMENT_NOT_FOUND,
@@ -64,7 +64,7 @@ export function PaymentsPage() {
         )}
       </div>
       <section ref={results} tabIndex={-1} aria-label={I18N.PAGE_TITLE} aria-busy={isLoading}>
-        {isLoading && <Spinner aria-hidden="true" />}
+        {isLoading && <PaymentsTableSkeleton />}
         {failure && (
           <ErrorBox role="alert">
             {showCachedResults ? I18N.REFRESH_FAILED : errorMessages[failure]}

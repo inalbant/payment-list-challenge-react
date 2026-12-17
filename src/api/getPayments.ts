@@ -1,13 +1,13 @@
 import axios from "axios";
 import { classifyPaymentFailure } from "./paymentFailure";
 import { reportRequest } from "../observability/telemetry";
-import { API_URL, CURRENCIES, PAYMENT_STATUSES } from "../constants";
+import { API_URL, CURRENCIES, DEFAULT_PAGE_SIZE, PAYMENT_STATUSES } from "../constants";
 import type { PaymentRow, PaymentSearchParams, PaymentSearchResponse } from "../types/payment";
 
 const REQUEST_TIMEOUT_MS = 10_000;
 
 export function paymentParams(
-  { search, currency, page = 1, pageSize = 5 }: PaymentSearchParams = {},
+  { search, currency, page = 1, pageSize = DEFAULT_PAGE_SIZE }: PaymentSearchParams = {},
 ) {
   return { search: search || undefined, currency, page, pageSize };
 }

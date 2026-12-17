@@ -3,7 +3,7 @@ import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import axios from "axios";
 import { http, HttpResponse } from "msw";
-import { API_URL } from "../constants";
+import { API_URL, DEFAULT_PAGE_SIZE } from "../constants";
 import { NuqsAdapter } from "nuqs/adapters/react";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { I18N } from "../constants/i18n";
@@ -45,12 +45,31 @@ function renderPage(url: string) {
   return screen.getByRole("searchbox", { name: I18N.SEARCH_LABEL });
 }
 
+it("reserves a full page while loading without exposing placeholder rows or controls", async () => {
+  renderPage("/");
+  const results = screen.getByRole("region", { name: I18N.PAGE_TITLE });
+  expect(results).toHaveAttribute("aria-busy", "true");
+  expect(screen.getByRole("status")).toHaveTextContent(I18N.LOADING_PAYMENTS);
+  const skeleton = results.querySelector('[aria-hidden="true"][inert]');
+  expect(skeleton).toBeVisible();
+  expect(skeleton?.querySelectorAll("th")).toHaveLength(6);
+  expect(skeleton?.querySelectorAll("tbody tr")).toHaveLength(DEFAULT_PAGE_SIZE);
+  expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+
+  await screen.findByRole("table");
+  expect(skeleton).not.toBeInTheDocument();
+  expect(results).toHaveAttribute("aria-busy", "false");
+  expect(screen.getByRole("navigation")).toBeVisible();
+});
+
 it("pauses an offline search and fetches it once on reconnect", async () => {
   onlineManager.setOnline(false);
   renderPage("/?search=pay_134_1");
   expect(screen.getByRole("status")).toHaveTextContent(I18N.PAYMENTS_PAUSED);
   expect(screen.getByRole("region")).toHaveAttribute("aria-busy", "false");
   expect(screen.queryByText(I18N.LOADING_PAYMENTS)).not.toBeInTheDocument();
+  expect(screen.queryByRole("table", { hidden: true })).not.toBeInTheDocument();
   expect(onRequest).not.toHaveBeenCalled();
 
   onlineManager.setOnline(true);
@@ -264,6 +283,7 @@ it("pages through filtered results and returns to a fresh page without refetchin
   fireEvent.click(screen.getByRole("button", { name: I18N.NEXT_BUTTON }));
   expect(screen.queryByRole("table")).not.toBeInTheDocument();
   expect(screen.getByText(I18N.LOADING_PAYMENTS)).toBeInTheDocument();
+  expect(screen.getByRole("table", { hidden: true })).toBeVisible();
 
   await screen.findByText("pay_205_17");
   expect(screen.getByText("Page 2 of 2")).toBeInTheDocument();
@@ -362,6 +382,8 @@ it("refreshes a stale search once without changing the URL", async () => {
 
   const form = screen.getByRole("search");
   fireEvent.submit(form);
+  expect(screen.getByRole("table")).toBeVisible();
+  expect(screen.getByRole("region")).toHaveAttribute("aria-busy", "false");
   fireEvent.submit(form);
   await waitFor(() => expect(query.isStale()).toBe(false));
   expect(onRequest).toHaveBeenCalledTimes(2);

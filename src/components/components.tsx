@@ -125,7 +125,10 @@ export const TableWrapper = styled.div`
 `;
 
 export const Table = styled.table`
-  min-width: 100%;
+  width: 100%;
+  min-width: 54rem;
+  table-layout: fixed;
+  overflow-wrap: anywhere;
   text-align: left;
 `;
 
@@ -163,21 +166,22 @@ export const StatusBadge = styled.span<{ status: string }>`
       : `background-color: #fee2e2; color: #b91c1c;`}
 `;
 
-export const Spinner = styled.div`
-  width: 1.5rem;
-  height: 1.5rem;
-  border: 4px solid #3b82f6;
-  border-top-color: transparent;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-  display: inline-block;
+export const SkeletonBar = styled.span`
+  display: block;
+  height: 0.875rem;
+  width: 80%;
+  border-radius: 0.25rem;
+  background-color: #e2e8f0;
 
-  @media (prefers-reduced-motion: reduce) { animation: none; }
+  tr:nth-child(even) td:nth-child(odd) & { width: 65%; }
+  td:last-child & { height: 1.5em; border-radius: 0.375rem; }
 
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
+  @media (prefers-reduced-motion: no-preference) {
+    animation: payment-pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes payment-pulse {
+    50% { opacity: 0.5; }
   }
 `;
 
@@ -222,9 +226,23 @@ export const PageJump = styled.form`
     border-radius: 0.375rem;
   }
 
+  @media (max-width: 559px) {
+    flex-basis: 100%;
+    justify-content: center;
+  }
+
   @media (min-width: 640px) {
     margin-left: auto;
   }
+`;
+
+export const PaginationSkeleton = styled(PaginationRow)`
+  span {
+    width: 12rem;
+    height: calc(1.5em + 0.5rem + 2px);
+  }
+
+  & > span { width: 16rem; }
 `;
 
 export const PaginationButton = styled.button`
