@@ -1,0 +1,38 @@
+name: Payment search CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test:coverage
+      - name: Verify the real API build excludes mocks
+        run: |
+          npm run build
+          test ! -e dist/mockServiceWorker.js
+          if grep -rFq 'pay_134_1' dist/assets; then
+            echo "Unexpected mock payment in production assets"
+            exit 1
+          fi
+      - name: Build the standalone demo
+        run: docker build --tag payment-search:demo .
+      - name: Install headless Chromium
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Test the packaged demo
+        run: |
+          docker run --detach --rm --name payment-demo --publish 127.0.0.1:8080:8080 payment-search:demo
+          trap 'docker stop payment-demo' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 --fail http://127.0.0.1:8080/healthz
+          npm run smoke:demo

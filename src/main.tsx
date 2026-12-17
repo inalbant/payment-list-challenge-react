@@ -11,7 +11,7 @@ startRum();
 const root = ReactDOM.createRoot(document.getElementById("root")!, reactErrorHandlers);
 
 async function start() {
-  if (import.meta.env.DEV) {
+  if (import.meta.env.DEV || import.meta.env.MODE === "demo") {
     try {
       const { worker } = await import("./mocks/browser");
       await worker.start({ quiet: true });

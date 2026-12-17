@@ -1,5 +1,7 @@
 # 💳 Payment Search Challenge
 
+**Run the submitted demo** with Docker or Node 24 using the [packaging and hosting guide](./docs/hosting.md). The standalone demo includes synthetic payments and requires no credentials.
+
 Welcome to the Payment Search Challenge! This is a frontend coding challenge designed to assess your ability to implement a payment search feature using modern web technologies.
 
 Your task is to build a payment search interface that allows users to:
