@@ -3,7 +3,10 @@ import ReactDOM from "react-dom/client";
 import "./index.css";
 import App from "./App";
 import { I18N } from "./constants/i18n";
+import { startRum } from "./observability/datadog";
 import { reactErrorHandlers, reportAppFailure } from "./observability/telemetry";
+
+startRum();
 
 const root = ReactDOM.createRoot(document.getElementById("root")!, reactErrorHandlers);
 

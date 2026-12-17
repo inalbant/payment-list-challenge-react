@@ -21,6 +21,7 @@
     "score": "npm install && node scoring.js"
   },
   "dependencies": {
+    "@datadog/browser-rum": "^7.22.0",
     "@tanstack/react-query": "^5.81.5",
     "axios": "^1.10.0",
     "date-fns": "^4.1.0",
