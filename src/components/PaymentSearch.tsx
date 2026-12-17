@@ -20,6 +20,7 @@ export function PaymentSearch({
   onClear,
 }: PaymentSearchProps) {
   const input = useRef<HTMLInputElement>(null);
+  const currencySelect = useRef<HTMLSelectElement>(null);
   const [draft, setDraft] = useState(search);
   const [previousSearch, setPreviousSearch] = useState(search);
 
@@ -58,6 +59,7 @@ export function PaymentSearch({
       <FilterField>
         <span>{I18N.CURRENCY_FILTER_LABEL}</span>
         <Select
+          ref={currencySelect}
           value={currency ?? ""}
           onChange={(event) => onCurrencyChange(event.target.value)}
         >
@@ -73,7 +75,8 @@ export function PaymentSearch({
           onClick={() => {
             setDraft("");
             onClear();
-            input.current?.focus();
+            const focusTarget = currency && !search ? currencySelect : input;
+            focusTarget.current?.focus();
           }}
         >
           {I18N.CLEAR_FILTERS}

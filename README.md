@@ -33,7 +33,7 @@ Open [the development server](http://localhost:3000/). For an optimised demo wit
 1. Enter `pay_205`, press Enter and select **USD**. The first page shows five matching payments.
 2. Select **Next**. The only row on page two is `pay_205_17`. Reload the page to confirm the filters and page survive. You can also [open this result directly in Docker](http://127.0.0.1:8080/?search=pay_205&currency=USD&page=2).
 3. Type `pay_134` without submitting. The current rows stay visible. Press Enter to apply the new ID while keeping USD and returning to page one.
-4. Search for `pay_404` and then `pay_500` to compare a missing payment with a service failure. **Clear Filters** restores the list and returns keyboard focus to the search input.
+4. Search for `pay_404` and then `pay_500` to compare a missing payment with a service failure. **Clear Filters** restores the list. Focus returns to the currency dropdown if currency was the only applied filter, or to the search input if a payment ID was applied.
 
 ## Verify the implementation
 

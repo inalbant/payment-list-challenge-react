@@ -190,6 +190,7 @@ it("restores currency from the URL, keeps it on submit and clears both filters",
   fireEvent.click(screen.getByRole("button", { name: I18N.CLEAR_FILTERS }));
   await screen.findByText("pay_134_1");
   expect(input).toHaveValue("");
+  expect(input).toHaveFocus();
   expect(currencySelect()).toHaveValue("");
   await waitFor(() => expect(window.location.search).toBe("?view=list"));
 });
@@ -206,6 +207,7 @@ it("ignores unsupported currencies and clears a currency-only filter with a draf
   fireEvent.click(screen.getByRole("button", { name: I18N.CLEAR_FILTERS }));
   expect(input).toHaveValue("");
   expect(currencySelect()).toHaveValue("");
+  expect(currencySelect()).toHaveFocus();
   expect(screen.getByText("pay_134_1")).toBeInTheDocument();
   await waitFor(() => expect(window.location.search).toBe(""));
 });
